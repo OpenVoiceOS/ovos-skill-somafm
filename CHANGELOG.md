@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7a1](https://github.com/OpenVoiceOS/ovos-skill-somafm/tree/0.1.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-somafm/compare/0.1.6a9...0.1.7a1)
+
+**Merged pull requests:**
+
+- fix: load the installed skill [\#42](https://github.com/OpenVoiceOS/ovos-skill-somafm/pull/42) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.6a9](https://github.com/OpenVoiceOS/ovos-skill-somafm/tree/0.1.6a9) (2026-09-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-somafm/compare/0.1.6a8...0.1.6a9)
