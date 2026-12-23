@@ -18,8 +18,8 @@ RETRY_SECONDS = 300
 class SomaFMSkill(OVOSCommonPlaybackSkill):
 
     def __init__(self, *args, **kwargs):
-        log_deprecation("ovos-skill-somafm is deprecated, install "
-                        "ovos-media-provider-somafm instead",
+        log_deprecation("ovos-skill-somafm is deprecated, its successor is "
+                        "ovos-media-provider-somafm",
                         deprecation_version=f"{VERSION_MAJOR + 1}.0.0")
         super().__init__(supported_media=[MediaType.MUSIC, MediaType.RADIO, MediaType.GENERIC],
                          skill_icon=join(dirname(__file__), "res", "somafm.png"),
