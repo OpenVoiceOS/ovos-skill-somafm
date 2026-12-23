@@ -38,7 +38,10 @@ class SomaFMSkill(OVOSCommonPlaybackSkill):
         try:
             titles = [s.title for s in radiosoma.get_stations()]
         except Exception:  # the class of a HTTP error depends on the transport of radiosoma
-            LOG.exception(f"no SomaFM channel list, next try in {RETRY_SECONDS} seconds")
+            LOG.exception("the request for the SomaFM channel list failed")
+            titles = []
+        if not titles:  # radiosoma before 0.0.5a1 gives no channels for a HTTP error
+            LOG.warning(f"no SomaFM channel list, next try in {RETRY_SECONDS} seconds")
             self.schedule_event(self.register_stations, RETRY_SECONDS)
             return
         self.register_ocp_keyword(MediaType.RADIO, "radio_station", titles)
