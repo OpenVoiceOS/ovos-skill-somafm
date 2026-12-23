@@ -3,24 +3,24 @@ from typing import Iterable
 
 import radiosoma
 from ovos_utils import classproperty
-from ovos_utils.log import log_deprecation
+from ovos_utils.log import LOG, log_deprecation
 from ovos_utils.parse import fuzzy_match
 from ovos_utils.process_utils import RuntimeRequirements
 from ovos_utils.ocp import MediaType, PlaybackType, MediaEntry, Playlist
 from ovos_workshop.decorators.ocp import ocp_search, ocp_featured_media
 from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill
 
-from version import VERSION_MAJOR
+from skill_ovos_somafm.version import VERSION_MAJOR
+
+RETRY_SECONDS = 300
 
 
 class SomaFMSkill(OVOSCommonPlaybackSkill):
 
     def __init__(self, *args, **kwargs):
-        log_deprecation("ovos-skill-somafm is deprecated and will be replaced by "
-                         "ovos-media-provider-somafm once the OCP pipeline's "
-                         "MediaProvider dispatch becomes the default search path "
-                         "— install that MediaProvider plugin instead",
-                         deprecation_version=f"{VERSION_MAJOR + 1}.0.0")
+        log_deprecation("ovos-skill-somafm is deprecated, its successor is "
+                        "ovos-media-provider-somafm",
+                        deprecation_version=f"{VERSION_MAJOR + 1}.0.0")
         super().__init__(supported_media=[MediaType.MUSIC, MediaType.RADIO, MediaType.GENERIC],
                          skill_icon=join(dirname(__file__), "res", "somafm.png"),
                          skill_voc_filename="somafm_skill",
@@ -29,10 +29,22 @@ class SomaFMSkill(OVOSCommonPlaybackSkill):
     def initialize(self):
         # register with OCP to help classifier pick MediaType.RADIO
         self.register_ocp_keyword(MediaType.RADIO,
-                                  "radio_station", [s.title for s in radiosoma.get_stations()])
-        self.register_ocp_keyword(MediaType.RADIO,
                                   "radio_streaming_provider",
                                   ["SomaFM", "Soma FM", "Soma"])
+        self.register_stations()
+
+    def register_stations(self):
+        """Register the channel names, and try again later when SomaFM does not answer."""
+        try:
+            titles = [s.title for s in radiosoma.get_stations()]
+        except Exception:  # the class of a HTTP error depends on the transport of radiosoma
+            LOG.exception("the request for the SomaFM channel list failed")
+            titles = []
+        if not titles:  # radiosoma before 0.0.5a1 gives no channels for a HTTP error
+            LOG.warning(f"no SomaFM channel list, next try in {RETRY_SECONDS} seconds")
+            self.schedule_event(self.register_stations, RETRY_SECONDS)
+            return
+        self.register_ocp_keyword(MediaType.RADIO, "radio_station", titles)
 
     @classproperty
     def runtime_requirements(self):
@@ -110,7 +122,6 @@ class SomaFMSkill(OVOSCommonPlaybackSkill):
 
 if __name__ == "__main__":
     from ovos_utils.messagebus import FakeBus
-    from ovos_utils.log import LOG
 
     LOG.set_level("DEBUG")
 
